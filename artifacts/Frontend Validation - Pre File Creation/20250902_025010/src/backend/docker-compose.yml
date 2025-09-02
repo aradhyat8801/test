@@ -1,0 +1,22 @@
+version: '3.8'
+
+services: 
+  # Backend Service (FastAPI/Python)
+  analytics_dashboard_080593c6-backend:  
+    build:
+      context: ../..
+      dockerfile: src/backend/Dockerfile
+    container_name: analytics_dashboard_080593c6-backend
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=5002
+      - DEPLOYMENT_IP=167.86.121.133
+    networks:
+      - backend-network
+
+networks:
+  backend-network:
+    driver: bridge

@@ -1,0 +1,314 @@
+{
+  "testObjectives": [
+    "Validate user authentication and JWT token generation",
+    "Verify CRUD operations for dashboards",
+    "Ensure data retrieval supports filtering, sorting, and multiple filters",
+    "Confirm role and permission management functionality",
+    "Validate CSV export of dashboard data",
+    "Test dashboard layout customization (drag\u2011drop, resize, save)"
+  ],
+  "testCases": [
+    {
+      "id": "TC-001",
+      "description": " login with valid credentials returns JWT token",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "input": {
+        "username": "admin_user",
+        "password": "CorrectPassword123"
+      },
+      "expectedOutput": {
+        "statusCode": 200,
+        "body": {
+          "token": "string (JWT format)",
+          "expiresIn": 3600
+        }
+      }
+    },
+    {
+      "id": "TC-002",
+      "description": "Login fails with invalid credentials",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "input": {
+        "username": "admin_user",
+        "password": "WrongPassword"
+      },
+      "expectedOutput": {
+        "statusCode": 401,
+        "body": {
+          "error": "Invalid username or password"
+        }
+      }
+    },
+    {
+      "id": "TC-003",
+      "description": "Retrieve list of dashboards for authenticated user",
+      "method": "GET",
+      "path": "/api/v1/dashboards",
+      "input": {
+        "headers": {
+          "Authorization": "Bearer <valid_jwt_token>"
+        }
+      },
+      "expectedOutput": {
+        "statusCode": 200,
+        "body": [
+          {
+            "dashboard_id": 101,
+            "dashboard_name": "Sales Overview",
+            "layout": {}
+          },
+          {
+            "dashboard_id": 102,
+            "dashboard_name": "Marketing Metrics",
+            "layout": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-004",
+      "description": "Retrieve a specific dashboard by ID",
+      "method": "GET",
+      "path": "/api/v1/dashboards/101",
+      "input": {
+        "headers": {
+          "Authorization": "Bearer <valid_jwt_token>"
+        }
+      },
+      "expectedOutput": {
+        "statusCode": 200,
+        "body": {
+          "dashboard_id": 101,
+          "dashboard_name": "Sales Overview",
+          "layout": {
+            "widgets": [
+              {
+                "type": "chart",
+                "kpi": "Revenue"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "TC-005",
+      "description": "Create a new dashboard with name and layout",
+      "method": "POST",
+      "path": "/api/v1/dashboards",
+      "input": {
+        "headers": {
+          "Authorization": "Bearer <valid_jwt_token>"
+        },
+        "body": {
+          "dashboard_name": "Finance Summary",
+          "layout": {
+            "widgets": [
+              {
+                "type": "table",
+                "kpi": "Profit Margin"
+              }
+            ]
+          }
+        }
+      },
+      "expectedOutput": {
+        "statusCode": 201,
+        "body": {
+          "dashboard_id": 103,
+          "dashboard_name": "Finance Summary",
+          "layout": {
+            "widgets": [
+              {
+                "type": "table",
+                "kpi": "Profit Margin"
+              }
+            ]
+          },
+          "createdAt": "ISO8601 timestamp"
+        }
+      }
+    },
+    {
+      "id": "TC-006",
+      "description": "Update an existing dashboard's name and layout",
+      "method": "PUT",
+      "path": "/api/v1/dashboards/103",
+      "input": {
+        "headers": {
+          "Authorization": "Bearer <valid_jwt_token>"
+        },
+        "body": {
+          "dashboard_name": "Finance Summary Updated",
+          "layout": {
+            "widgets": [
+              {
+                "type": "chart",
+                "kpi": "Operating Cash Flow"
+              }
+            ]
+          }
+        }
+      },
+      "expectedOutput": {
+        "statusCode": 200,
+        "body": {
+          "dashboard_id": 103,
+          "dashboard_name": "Finance Summary Updated",
+          "layout": {
+            "widgets": [
+              {
+                "type": "chart",
+                "kpi": "Operating Cash Flow"
+              }
+            ]
+          },
+          "updatedAt": "ISO8601 timestamp"
+        }
+      }
+    },
+    {
+      "id": "TC-007",
+      "description": "Retrieve data with date range filter and sort by metric descending",
+      "method": "GET",
+      "path": "/api/v1/data/5",
+      "input": {
+        "headers": {
+          "Authorization": "Bearer <valid_jwt_token>"
+        },
+        "query": {
+          "filters": {
+            "date": {
+              "from": "2024-01-01",
+              "to": "2024-01-31"
+            }
+          },
+          "sort_by": "revenue",
+          "sort_order": "desc"
+        }
+      },
+      "expectedOutput": {
+        "statusCode": 200,
+        "body": [
+          {
+            "date": "2024-01-31",
+            "revenue": 150000,
+            "units_sold": 3200
+          },
+          {
+            "date": "2024-01-30",
+            "revenue": 145000,
+            "units_sold": 3100
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-008",
+      "description": "Assign a role to a user and define permissions",
+      "feature": "User Role Management",
+      "input": {
+        "adminToken": "Bearer <admin_jwt_token>",
+        "userId": 2001,
+        "role": "Data Analyst",
+        "permissions": [
+          "view_dashboard",
+          "export_data"
+        ]
+      },
+      "expectedOutput": {
+        "statusCode": 200,
+        "body": {
+          "userId": 2001,
+          "role": "Data Analyst",
+          "permissions": [
+            "view_dashboard",
+            "export_data"
+          ],
+          "message": "Role and permissions assigned successfully"
+        }
+      }
+    },
+    {
+      "id": "TC-009",
+      "description": "Export dashboard data to CSV with selected columns",
+      "feature": "CSV Export",
+      "input": {
+        "authToken": "Bearer <valid_jwt_token>",
+        "dashboardId": 101,
+        "exportOptions": {
+          "format": "csv",
+          "columns": [
+            "date",
+            "revenue",
+            "units_sold"
+          ]
+        }
+      },
+      "expectedOutput": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": "text/csv",
+          "Content-Disposition": "attachment; filename=\"dashboard_101_export.csv\""
+        },
+        "body": "date,revenue,units_sold\n2024-01-31,150000,3200\n2024-01-30,145000,3100\n..."
+      }
+    },
+    {
+      "id": "TC-010",
+      "description": "Customize dashboard layout: drag, resize, and save",
+      "feature": "Dashboard Layout Customization",
+      "input": {
+        "authToken": "Bearer <valid_jwt_token>",
+        "dashboardId": 102,
+        "layoutChanges": {
+          "actions": [
+            {
+              "type": "drag",
+              "widgetId": "w1",
+              "newPosition": {
+                "x": 2,
+                "y": 0
+              }
+            },
+            {
+              "type": "resize",
+              "widgetId": "w2",
+              "newSize": {
+                "width": 4,
+                "height": 2
+              }
+            }
+          ]
+        }
+      },
+      "expectedOutput": {
+        "statusCode": 200,
+        "body": {
+          "dashboard_id": 102,
+          "layout": {
+            "widgets": [
+              {
+                "id": "w1",
+                "position": {
+                  "x": 2,
+                  "y": 0
+                }
+              },
+              {
+                "id": "w2",
+                "size": {
+                  "width": 4,
+                  "height": 2
+                }
+              }
+            ]
+          },
+          "message": "Layout updated and saved successfully"
+        }
+      }
+    }
+  ]
+}

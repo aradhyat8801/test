@@ -1,0 +1,22 @@
+{
+  "project_name": "analytics_dashboard_080593c6",
+  "deployment_ip": "167.86.121.133",
+  "services": {
+    "frontend": {
+      "container_name": "analytics_dashboard_080593c6-frontend",
+      "port": 3003,
+      "url": "http://167.86.121.133:3003"
+    },
+    "backend": {
+      "container_name": "analytics_dashboard_080593c6-backend",
+      "port": 5002,
+      "url": "http://167.86.121.133:5002"
+    }
+  },
+  "docker_commands": {
+    "build_and_run": "docker-compose up --build -d",
+    "stop": "docker-compose down",
+    "logs_frontend": "docker logs analytics_dashboard_080593c6-frontend",
+    "logs_backend": "docker logs analytics_dashboard_080593c6-backend"
+  }
+}

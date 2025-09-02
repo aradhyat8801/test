@@ -1,0 +1,21 @@
+version: '3.8'
+
+services: 
+  # Frontend Service (React/Static)
+  analytics_dashboard_080593c6-frontend:  
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: analytics_dashboard_080593c6-frontend
+    restart: unless-stopped
+    ports:
+      - "3003:3003"
+    environment:
+      - REACT_APP_API_URL=http://167.86.121.133:5002
+      - NODE_ENV=production
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
